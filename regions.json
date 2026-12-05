@@ -1,0 +1,8 @@
+{
+  "about": "Areas the road map covers. Anywhere else, the app falls back to the public OpenStreetMap servers. Add a region here and the next monthly build includes it.",
+  "regions": [
+    { "name": "Lower Mainland, Fraser Valley and Sea-to-Sky", "west": -123.60, "south": 49.00, "east": -121.30, "north": 50.20 },
+    { "name": "South Vancouver Island (Victoria to Nanaimo)", "west": -124.30, "south": 48.30, "east": -123.20, "north": 49.35 },
+    { "name": "Okanagan", "west": -120.10, "south": 49.00, "east": -118.90, "north": 50.60 }
+  ]
+}

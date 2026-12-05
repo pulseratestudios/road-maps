@@ -1,0 +1,70 @@
+name: Build road map
+
+# Monthly: download the latest OpenStreetMap extract for BC, cut it into the
+# small road tiles Ping Atlas reads, and publish them on GitHub Pages.
+# Also runnable by hand from the Actions tab ("Run workflow").
+on:
+  schedule:
+    - cron: '23 10 3 * *'   # 3rd of each month, 10:23 UTC (early morning Pacific)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: road-map
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the OpenStreetMap reader
+        run: pip install 'osmium>=4,<5'
+
+      - name: Download the BC extract (Geofabrik, updated daily)
+        run: |
+          curl -fsSL --retry 3 -o bc.osm.pbf \
+            https://download.geofabrik.de/north-america/canada/british-columbia-latest.osm.pbf
+          ls -lh bc.osm.pbf
+
+      - name: Cut road tiles for the covered regions
+        run: |
+          mkdir -p site
+          python scripts/build_tiles.py bc.osm.pbf site --regions regions.json
+          cp regions.json site/regions.json
+          touch site/.nojekyll
+          cat > site/index.html <<'HTML'
+          <!doctype html><meta charset="utf-8"><title>Ping Atlas road map</title>
+          <p>Road data for the Ping Atlas app by Pulse Rate Studios, cut into tiles monthly.
+          See <a href="manifest.json">manifest.json</a>.</p>
+          <p>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
+          available under the Open Database Licence (ODbL).</p>
+          HTML
+          du -sh site
+          SIZE=$(du -sm site | cut -f1)
+          # GitHub Pages sites are limited to about 1 GB.
+          if [ "$SIZE" -gt 950 ]; then echo "Site is ${SIZE} MB, too big for Pages; trim regions.json"; exit 1; fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
