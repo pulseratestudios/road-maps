@@ -1,7 +1,8 @@
 name: Build road map
 
 # Monthly: download the latest OpenStreetMap extract for BC, cut it into the
-# small road tiles Ping Atlas reads, and publish them on GitHub Pages.
+# small road tiles Ping Atlas reads, build the 3D ground and building data for
+# the areas in areas3d.json, and publish it all on GitHub Pages.
 # Also runnable by hand from the Actions tab ("Run workflow").
 on:
   schedule:
@@ -49,7 +50,21 @@ jobs:
           See <a href="manifest.json">manifest.json</a>.</p>
           <p>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>,
           available under the Open Database Licence (ODbL).</p>
+          <p>3D data (<a href="3d/areas.json">3d/areas.json</a>): buildings from Overture Maps (OpenStreetMap, Microsoft; ODbL);
+          ground and building heights from Natural Resources Canada HRDEM and MRDEM elevation models
+          (contains information licensed under the Open Government Licence &ndash; Canada).</p>
           HTML
+
+      - name: Install the 3D data tools
+        run: pip install 'rasterio>=1.4,<2' 'duckdb>=1.1' 'shapely>=2' 'pyproj>=3.6' pillow numpy
+
+      - name: Build 3D ground and buildings (areas3d.json)
+        run: |
+          python scripts/build_3d.py areas3d.json site
+          du -sh site/3d
+
+      - name: Check the site size
+        run: |
           du -sh site
           SIZE=$(du -sm site | cut -f1)
           # GitHub Pages sites are limited to about 1 GB.

@@ -1,0 +1,15 @@
+{
+  "overture_release": "latest",
+  "areas": [
+    {
+      "slug": "west-vancouver",
+      "name": "District of West Vancouver",
+      "short": "West Vancouver",
+      "bounds": [-123.300, 49.305, -123.105, 49.412],
+      "center": [-123.165, 49.335],
+      "minzoom": 10,
+      "maxzoom": 15,
+      "lidar": "BC-Lower_Mainland_2016-1m"
+    }
+  ]
+}
