@@ -3,11 +3,15 @@ name: Build road map
 # Monthly: download the latest OpenStreetMap extract for BC, cut it into the
 # small road tiles Ping Atlas reads, build the 3D ground and building data for
 # the areas in areas3d.json, and publish it all on GitHub Pages.
-# Also runnable by hand from the Actions tab ("Run workflow").
+# Also runnable by hand from the Actions tab ("Run workflow"), and runs when the
+# build scripts or area lists change.
 on:
   schedule:
     - cron: '23 10 3 * *'   # 3rd of each month, 10:23 UTC (early morning Pacific)
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'regions.json', 'areas3d.json', '.github/workflows/**']
 
 permissions:
   contents: read
