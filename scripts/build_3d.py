@@ -16,7 +16,7 @@ Sources (all open, free):
 
 Usage: python build_3d.py areas3d.json <out-dir> [--slug west-vancouver]
 """
-import argparse, datetime, io, json, math, os, sys, time
+import argparse, datetime, io, json, math, os, re, sys, time
 
 import duckdb
 import numpy as np
@@ -217,7 +217,8 @@ def write_index(cfg, out_root):
         m = json.load(open(meta_path))
         listed.append({'slug': m['slug'], 'name': m['name'], 'short': area.get('short', m['name']),
                        'bounds': m['bounds'], 'center': m['center'], 'minzoom': m['minzoom'],
-                       'maxzoom': m['maxzoom'], 'built': m['built']})
+                       'maxzoom': m['maxzoom'], 'built': m['built'],
+                       'lidar_year': m.get('lidar_year'), 'buildings_release': m.get('buildings_release')})
     with open(os.path.join(out_root, '3d', 'areas.json'), 'w') as f:
         json.dump({'v': 1, 'areas': listed}, f, indent=1)
 
@@ -281,6 +282,8 @@ def build_area(cfg, area, out_root, skip_terrain):
     meta = {
         'slug': slug, 'name': area['name'], 'bounds': list(bounds), 'center': area['center'],
         'minzoom': zmin, 'maxzoom': zmax, 'encoding': 'terrarium',
+        'lidar_year': int(re.search(r'(19|20)\d\d', lidar).group(0)) if re.search(r'(19|20)\d\d', lidar) else None,
+        'buildings_release': cfg['overture_release'],
         'buildings': len(feats), 'measured_from_lidar': measured,
         'built': datetime.date.today().isoformat(),
         'sources': {
